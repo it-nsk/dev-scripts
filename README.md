@@ -18,7 +18,9 @@ curl -fsSL https://raw.githubusercontent.com/it-nsk/dev-scripts/dev/install.sh |
 dev-tools version
 ```
 
-По умолчанию команда устанавливается в `/usr/local/bin/dev-tools`.
+По умолчанию команда устанавливается в `/usr/local/bin/dev-tools`. Рядом установщик создаёт
+символическую ссылку `deto → dev-tools`. Например, `deto up` запускает ту же
+команду, что и `dev-tools up`.
 Zsh completion устанавливается автоматически. После первой установки откройте
 новый терминал или выполните:
 
@@ -26,7 +28,7 @@ Zsh completion устанавливается автоматически. Пос
 exec zsh
 ```
 
-После этого `dev-tools <Tab>` показывает и дополняет доступные команды.
+После этого автодополнение для `dev-tools <Tab>` и `deto <Tab>` показывает и дополняет доступные команды.
 
 Обновление:
 

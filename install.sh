@@ -6,6 +6,7 @@ SOURCE_URL=${DEV_TOOLS_UPDATE_URL:-https://raw.githubusercontent.com/it-nsk/dev-
 INSTALL_DIR=${DEV_TOOLS_INSTALL_DIR:-/usr/local/bin}
 COMPLETION_DIR=${DEV_TOOLS_COMPLETION_DIR:-/usr/local/share/zsh/site-functions}
 DESTINATION=$INSTALL_DIR/dev-tools
+alias_path=$INSTALL_DIR/deto
 tmp=$(mktemp "${TMPDIR:-/tmp}/dev-tools.XXXXXX")
 completion_tmp=$(mktemp "${TMPDIR:-/tmp}/dev-tools-completion.XXXXXX")
 trap 'rm -f "$tmp" "$completion_tmp"' EXIT HUP INT TERM
@@ -33,6 +34,18 @@ else
     exit 1
 fi
 
+# Keep the relative link on reinstall and protect any existing unrelated command.
+if [ -L "$alias_path" ] && [ "$(readlink "$alias_path")" = dev-tools ]; then
+    :
+elif [ -e "$alias_path" ] || [ -L "$alias_path" ]; then
+    printf 'ERROR: %s already exists and does not point to dev-tools\n' "$alias_path" >&2
+    exit 1
+elif [ -w "$INSTALL_DIR" ]; then
+    ln -s dev-tools "$alias_path"
+else
+    sudo ln -s dev-tools "$alias_path"
+fi
+
 if [ ! -d "$COMPLETION_DIR" ]; then
     mkdir -p "$COMPLETION_DIR" 2>/dev/null \
         || { command -v sudo >/dev/null 2>&1 && sudo mkdir -p "$COMPLETION_DIR"; } \
@@ -50,4 +63,5 @@ fi
 
 trap - EXIT HUP INT TERM
 printf 'Installed dev-tools to %s\n' "$DESTINATION"
+printf 'Linked %s -> dev-tools\n' "$alias_path"
 printf 'Installed Zsh completion to %s\n' "$COMPLETION_DIR/_dev-tools"

@@ -362,7 +362,7 @@ install_completion()
 completion_zsh()
 {
     cat <<'EOF'
-#compdef dev-tools
+#compdef dev-tools deto
 
 local -a commands
 commands=(
@@ -420,6 +420,10 @@ self_update()
     has curl || fail 'curl is required for self-update'
     url=${DEV_TOOLS_UPDATE_URL:-$DEV_TOOLS_UPDATE_URL_DEFAULT}
     destination=${DEV_TOOLS_INSTALL_PATH:-$0}
+    # Replace the shared executable when self-update is invoked through deto.
+    if [ -L "$destination" ] && [ "$(readlink "$destination")" = dev-tools ]; then
+        destination=$(dirname "$destination")/dev-tools
+    fi
     tmp=$(mktemp "${TMPDIR:-/tmp}/dev-tools.XXXXXX")
     trap 'rm -f "$tmp" "${completion_tmp:-}"' EXIT HUP INT TERM
     curl -fsSL "$url" -o "$tmp"
