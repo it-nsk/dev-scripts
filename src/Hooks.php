@@ -17,9 +17,8 @@ final readonly class Hooks
 
     public function install(): int
     {
-        $gitDir = $this->process->output(['git', 'rev-parse', '--git-dir'], $this->config->projectDir());
-        $gitDir = str_starts_with($gitDir, '/') ? $gitDir : $this->config->path($gitDir);
-        $target = $gitDir.'/hooks/pre-commit';
+        $target = $this->process->output(['git', 'rev-parse', '--git-path', 'hooks/pre-commit'], $this->config->projectDir());
+        $target = str_starts_with($target, '/') ? $target : $this->config->path($target);
 
         if (!is_dir(dirname($target))
             && !mkdir(dirname($target), self::HOOK_PERMISSIONS, true)

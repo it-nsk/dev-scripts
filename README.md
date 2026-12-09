@@ -144,7 +144,7 @@ dev-tools init --migrate-from-host
 
 Старый `.env.local` сохраняется как `.env.local.host-backup`, после чего
 создается Docker-конфигурация. Обычный `init` существующего Docker-проекта
-сохраняет `.env.local`, но синхронизирует генерируемый Compose-файл.
+сохраняет `.env.local` и существующий Compose-файл. Чтобы заменить Compose-файл шаблоном, используйте `dev-tools init --override`.
 
 ## Команды
 
@@ -152,7 +152,10 @@ dev-tools init --migrate-from-host
 dev-tools up
 dev-tools down
 dev-tools build
+dev-tools build --no-cache
+dev-tools build --override
 dev-tools rebuild
+dev-tools rebuild-nc
 dev-tools ps
 dev-tools logs
 
@@ -166,8 +169,15 @@ dev-tools cs:check
 dev-tools cs:fix
 dev-tools phpstan
 dev-tools phpstan src/Foo.php src/Bar.php
-dev-tools hooks:install
+dev-tools init-hooks
 ```
+
+`rebuild` эквивалентен `build --override`, а `rebuild-nc` — `build --override --no-cache`.
+Флаг `--override` у `build` собирает образ приложения и запускает проект.
+
+`init` и `init-hooks` сохраняют существующий Git-хук `pre-commit`. Если хука нет,
+используется `config/hooks/pre-commit` из проекта, если он имеется. Для проектов
+с Composer-пакетом dev-tools доступен общий шаблон из этого пакета.
 
 `dev-tools sh` открывает login Zsh с Oh My Zsh. Вариант с одним аргументом
 выполняет команду через `zsh -lc` внутри `app`:
