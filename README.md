@@ -13,6 +13,9 @@
 Требуются Git, Docker с Compose plugin и `curl`. В `app`-образе должны быть
 установлены Zsh и Oh My Zsh для рабочего пользователя контейнера.
 
+**Если вы установили `dev-tools` до появления `deto`, обязательно один раз повторите
+установку командой `curl` ниже.** Ссылку `deto` создаёт только установщик.
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/it-nsk/dev-scripts/dev/install.sh | sh
 dev-tools version
@@ -30,10 +33,10 @@ exec zsh
 
 После этого автодополнение для `dev-tools <Tab>` и `deto <Tab>` показывает и дополняет доступные команды.
 
-Обновление:
+Для последующих обновлений используйте `dev-tools self-update` или его короткую форму:
 
 ```bash
-dev-tools self-update
+deto self-update
 ```
 
 `self-update` обновляет одновременно CLI и его Zsh completion. В проектах для
@@ -60,7 +63,7 @@ dev-tools self-update
 - `.env.local.example` — локальные настройки приложения и проекта;
 - `.env.local` — локальная копия, не хранится в Git;
 - `docker-compose.example.yml` — шаблон в Git;
-- `docker-compose.yml` — автоматически обновляемая копия в `.gitignore`;
+- `docker-compose.yml` — локальная копия шаблона в `.gitignore`;
 - Dockerfile и nginx-конфигурация проекта.
 
 Обычно в `.env.local.example` достаточно:
@@ -130,7 +133,7 @@ dev-tools init
 
 `init`:
 
-- создает `.env.local` и обновляет Compose из example;
+- создает недостающие файлы `.env.local` и Compose из соответствующих шаблонов;
 - проверяет Docker;
 - клонирует и запускает `multifinger/droxy`, если Traefik еще не установлен;
 - создает SSL-сертификат и записи `/etc/hosts`;
@@ -177,6 +180,7 @@ dev-tools init-hooks
 `rebuild` эквивалентен `build --override`, а `rebuild-nc` — `build --override --no-cache`.
 Флаг `--override` у `build` собирает образ приложения и запускает проект.
 
+Глобальная команда `dev-tools hooks:install` переименована в `dev-tools init-hooks`.
 `init` и `init-hooks` сохраняют существующий Git-хук `pre-commit`. Если хука нет,
 используется `config/hooks/pre-commit` из проекта, если он имеется. Для проектов
 с Composer-пакетом dev-tools доступен общий шаблон из этого пакета.
